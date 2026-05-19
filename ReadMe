@@ -1,0 +1,228 @@
+from zipfile import ZipFile
+from pathlib import Path
+
+base = Path("/mnt/data/dubose_estimator_website")
+base.mkdir(exist_ok=True)
+
+html = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuBose Expert Landscaping & Sod Solutions</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+    <h1>DuBose Expert Landscaping & Sod Solutions</h1>
+    <p>Professional Quote & Invoice Estimator</p>
+</header>
+
+<section class="container">
+    <div class="card">
+        <h2>Customer Information</h2>
+
+        <label>Receipt ID</label>
+        <input type="text" id="receipt" placeholder="26003">
+
+        <label>Client Name</label>
+        <input type="text" id="client">
+
+        <label>Address</label>
+        <input type="text" id="address">
+
+        <label>Phone</label>
+        <input type="text" id="phone">
+
+        <label>Email</label>
+        <input type="email" id="email">
+
+        <label>Notes</label>
+        <textarea id="notes"></textarea>
+    </div>
+
+    <div class="card">
+        <h2>Service Estimator</h2>
+
+        <label>Service</label>
+        <select id="service">
+            <option value="65">Mowing - $65</option>
+            <option value="120">Mulching - $120</option>
+            <option value="150">Pine Straw - $150</option>
+            <option value="400">Tree Trimming / Removal - $400</option>
+            <option value="250">Sod Installation - $250</option>
+        </select>
+
+        <label>Quantity</label>
+        <input type="number" id="quantity" value="1">
+
+        <label>Equipment Rental</label>
+        <select id="equipment">
+            <option value="0">None</option>
+            <option value="30">Rake - $30 Daily</option>
+            <option value="40">Shovel - $40 Daily</option>
+            <option value="50">Wheelbarrow - $50 Daily</option>
+            <option value="120">Mini Skid Steer - $120 Daily</option>
+        </select>
+
+        <button onclick="generateQuote()">Generate Quote</button>
+    </div>
+</section>
+
+<section class="container">
+    <div class="card output">
+        <h2>Professional Quote</h2>
+        <div id="quoteOutput">
+            Your generated quote will appear here.
+        </div>
+    </div>
+</section>
+
+<script src="script.js"></script>
+</body>
+</html>
+"""
+
+css = """body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f3f3;
+    color: #222;
+}
+
+.hero {
+    background: #1f4e3d;
+    color: white;
+    padding: 40px;
+    text-align: center;
+}
+
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    flex: 1;
+    min-width: 300px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #1f4e3d;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+.output {
+    min-height: 300px;
+}
+
+.quote-box {
+    background: #fafafa;
+    border-left: 5px solid #1f4e3d;
+    padding: 20px;
+    margin-top: 10px;
+}
+"""
+
+js = """function generateQuote() {
+
+    const receipt = document.getElementById('receipt').value;
+    const client = document.getElementById('client').value;
+    const address = document.getElementById('address').value;
+    const phone = document.getElementById('phone').value;
+    const email = document.getElementById('email').value;
+    const notes = document.getElementById('notes').value;
+
+    const servicePrice = parseFloat(document.getElementById('service').value);
+    const quantity = parseFloat(document.getElementById('quantity').value);
+    const equipmentPrice = parseFloat(document.getElementById('equipment').value);
+
+    const serviceTotal = servicePrice * quantity;
+    const total = serviceTotal + equipmentPrice;
+
+    const output = `
+        <div class="quote-box">
+            <h3>DuBose Expert Landscaping & Sod Solutions</h3>
+            <p><strong>Receipt ID:</strong> ${receipt}</p>
+            <p><strong>Client:</strong> ${client}</p>
+            <p><strong>Address:</strong> ${address}</p>
+            <p><strong>Phone:</strong> ${phone}</p>
+            <p><strong>Email:</strong> ${email}</p>
+
+            <hr>
+
+            <p><strong>Service Total:</strong> $${serviceTotal.toFixed(2)}</p>
+            <p><strong>Equipment Total:</strong> $${equipmentPrice.toFixed(2)}</p>
+
+            <h2>Total Estimate: $${total.toFixed(2)}</h2>
+
+            <hr>
+
+            <p><strong>Notes:</strong> ${notes}</p>
+        </div>
+    `;
+
+    document.getElementById('quoteOutput').innerHTML = output;
+}
+"""
+
+readme = """# DuBose Estimator Website
+
+This is a web version of the DuBose Landscaping Estimator & Invoice System.
+
+Files Included:
+- index.html
+- style.css
+- script.js
+
+How to Use:
+1. Extract the ZIP file.
+2. Open index.html in any web browser.
+3. Enter customer information.
+4. Generate professional quotes instantly.
+
+This website can also be uploaded to:
+- GitHub Pages
+- Netlify
+- Vercel
+- GoDaddy Hosting
+"""
+
+(base / "index.html").write_text(html)
+(base / "style.css").write_text(css)
+(base / "script.js").write_text(js)
+(base / "README.txt").write_text(readme)
+
+zip_path = "/mnt/data/DuBose_Estimator_Website.zip"
+
+with ZipFile(zip_path, "w") as zipf:
+    for file in base.iterdir():
+        zipf.write(file, arcname=file.name)
+
+print(f"Website package created: {zip_path}")
